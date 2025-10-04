@@ -1,4 +1,4 @@
-import React, { useState, useEffect }  from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { List, ListItem, ListItemText, ListItemIcon, Typography, Divider } from "@material-ui/core";
 import "./userList.css";
@@ -8,6 +8,9 @@ import {
   Person,
 } from "@material-ui/icons";
 
+// import types
+import { UserListProps, User } from "../../types";
+
 
 /**
  * * 
@@ -15,15 +18,15 @@ import {
  * Generate a list of items from users' names,
  * and link to user's detail when clicked
  */
-function UserList(props) {
+function UserList(props: UserListProps): JSX.Element {
 
-  const [users, setUser] = useState(null);
-  const [selectedButtonIndex, setSelectedButtonIndex] = useState(null);
+  const [users, setUser] = useState<User[] | null>(null);
+  const [selectedButtonIndex, setSelectedButtonIndex] = useState<number | null>(null);
 
   // Use Axios to send request and update the users state variable. 
-  const axios_fetchUser = () => {
+  const axios_fetchUser = (): void => {
     axios
-      .get("http://localhost:3000/user/list") // user list URL
+      .get<User[]>("http://localhost:3000/user/list") // user list URL
       .then(response => { // Handle success
         console.log("** UserList: fetched User List **");
         setUser(response.data);
@@ -39,10 +42,10 @@ function UserList(props) {
   }, [props.loginUser]);
 
   // get the button clicked index on the user list
-  const handleClick = index => setSelectedButtonIndex(index); // update selected button index
+  const handleClick = (index: number): void => setSelectedButtonIndex(index); // update selected button index
 
   // Rendering below
-  let userList; // <Link> component
+  let userList: JSX.Element[] | undefined; // <Link> component
 
   // The user list only displays if the user is logged in
   if (users && props.loginUser) {
@@ -62,7 +65,7 @@ function UserList(props) {
             <ListItemIcon><PersonOutlineOutlined fontSize="large" /></ListItemIcon>
           }
             <ListItemText primary={
-              <Typography variant="h6">{user.first_name +  " " + user.last_name + (props.loginUser.id === user._id ? " (Me)" : "")}</Typography>
+              <Typography variant="h6">{user.first_name +  " " + user.last_name + (props.loginUser?.id === user._id ? " (Me)" : "")}</Typography>
             } />
         </ListItem>
         <Divider />

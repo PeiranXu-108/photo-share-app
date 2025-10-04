@@ -2,7 +2,7 @@ const webpack = require('webpack');
 
 module.exports = {
   entry: {
-    photoShare: './photoShare.jsx',
+    photoShare: './photoShare.tsx',
   },
   plugins: [
     new webpack.DefinePlugin({
@@ -11,6 +11,21 @@ module.exports = {
   ],
   module: {
     rules: [
+            {
+              test: /\.(ts|tsx)$/,
+              exclude: /node_modules/,
+              use: [
+                {
+                  loader: 'ts-loader',
+                  options: {
+                    transpileOnly: true,
+                    compilerOptions: {
+                      skipLibCheck: true
+                    }
+                  }
+                }
+              ],
+            },
       {
         test: /\.(js|jsx)$/,
         exclude: /node_modules/,
@@ -34,7 +49,7 @@ module.exports = {
     ],
   },
   resolve: {
-    extensions: ['*', '.js', '.jsx'],
+    extensions: ['*', '.ts', '.tsx', '.js', '.jsx'],
   },
   output: {
     path: `${__dirname}/compiled`,

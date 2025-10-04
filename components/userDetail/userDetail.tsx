@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useNavigate } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Button, 
   Grid, 
@@ -12,24 +12,27 @@ import { Link, Redirect } from "react-router-dom";
 import "./userDetail.css";
 import axios from "axios";
 
+// import types
+import { UserDetailProps, User } from "../../types";
+
 
 
 /**
  * * 
  * Define UserDetail, a React componment of CS142 project #5
  */
-function UserDetail(props) {
-  const [user, setUser] = useState(null); // to receive user detail data from server
+function UserDetail(props: UserDetailProps): JSX.Element {
+  const [user, setUser] = useState<User | null>(null); // to receive user detail data from server
 
   // Use Axios to send request and update the user state variable.
-  const axios_fetchUserFrom = url => {
+  const axios_fetchUserFrom = (url: string): void => {
     axios
-      .get(url)
+      .get<User>(url)
       .then(response => {
         props.onUserNameChange(response.data.first_name + " " + response.data.last_name); // handle TopBar user name change
-        props.onLoginUserChange({ first_name: response.data.logged_user_first_name,
-                                   last_name: response.data.logged_user_last_name,
-                                          id: response.data.logged_user_id, }); // handle page refresh, project 7 extra credit, to know who is current logged user after refresh
+        props.onLoginUserChange({ first_name: response.data.first_name,
+                                   last_name: response.data.logged_user_last_name || "",
+                                          id: response.data.logged_user_id || "", }); // handle page refresh, project 7 extra credit, to know who is current logged user after refresh
         setUser(response.data);  // to display user detail data
       })
       .catch(error => {
@@ -44,8 +47,8 @@ function UserDetail(props) {
    */
   useEffect(() => {
     // If the URL parameter is dfined, fetch the specified user's data
-    axios_fetchUserFrom(`/user2/${props.match.params.userId}`);
-  }, [props.match.params.userId]);
+    axios_fetchUserFrom(`/user2/${props.match?.params.userId}`);
+  }, [props.match?.params.userId]);
 
 
 
@@ -55,7 +58,7 @@ function UserDetail(props) {
   // * else it will cause unmount error in browser's console 
   if (props.loginUser || !user) {
     return (
-      user && (
+      user ? (
         <Grid container>
 
           {/* User basic info */}
@@ -103,7 +106,7 @@ function UserDetail(props) {
                   </CardActionArea>
                   <CardContent>
                     <Typography variant="body2">
-                        {`${user.commentsCount} comment${user.commentsCount >= 2 ? "s" : ""}`}
+                        {`${user.commentsCount || 0} comment${(user.commentsCount || 0) >= 2 ? "s" : ""}`}
                     </Typography>
                   </CardContent>
                 </Card>
@@ -124,7 +127,7 @@ function UserDetail(props) {
           </Grid>
 
         </Grid>
-      )
+      ) : <div>Loading...</div>
     );
   } else {
     return <Redirect to={`/login-register`} />;

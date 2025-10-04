@@ -1,5 +1,5 @@
-import React, { useState }  from "react";
-import ReactDOM from 'react-dom';
+import React, { useState } from "react";
+import ReactDOM from 'react-dom/client';
 import { HashRouter, Route, Switch, Redirect } from 'react-router-dom';
 import { Grid, Paper } from '@material-ui/core';
 import './styles/main.css';
@@ -11,11 +11,14 @@ import UserList from './components/userList/userList';
 import UserPhotos from './components/userPhotos/userPhotos';
 import LoginRegister from './components/loginRegister/loginRegister';
 
+// import types
+import { LoginUser } from './types';
 
-function PhotoShare() {
-  const [photoIsUploaded, setPhotoIsUploaded] = useState(false);
-  const [userName, setUserName] = useState(null);     // which user the login user is currently viewing
-  const [loginUser, setLoginUser] = useState();   // use to check if an user is logged
+
+function PhotoShare(): JSX.Element {
+  const [photoIsUploaded, setPhotoIsUploaded] = useState<boolean>(false);
+  const [userName, setUserName] = useState<string | undefined>(undefined);     // which user the login user is currently viewing
+  const [loginUser, setLoginUser] = useState<LoginUser | undefined>();   // use to check if an user is logged
   /**
    * * login user's first name and id
    * * fetched from loginRegister component and pass up to the whole App
@@ -27,7 +30,7 @@ function PhotoShare() {
    * To get user name from child component and return back for TopBar to display
    * @param name user last name and first name
    */
-  const handleUserNameChange = name => {
+  const handleUserNameChange = (name: string): void => {
     console.log("Setting Viewing User to: ", name);
     setUserName(name);
   };
@@ -36,15 +39,15 @@ function PhotoShare() {
    * To get login user name from child component and return back for TopBar to display
    * @param user loging user's id and first name
    */
-  const handleLoginUserChange = user => {
+  const handleLoginUserChange = (user: LoginUser | null): void => {
     console.log("Setting login user to: ", user);
-    setLoginUser(user);
+    setLoginUser(user || undefined);
   };
 
   /**
    * To let child component be notified photos list is updated
    */
-  const handlePhotoUpload = () => {
+  const handlePhotoUpload = (): void => {
     setPhotoIsUploaded(true);  // notify photos list re-render
     setPhotoIsUploaded(false); // reset the photoIsUploaded variable
   };
@@ -129,4 +132,5 @@ function PhotoShare() {
 
 
 // Create React App
-ReactDOM.render(<PhotoShare/>, document.getElementById('photoshareapp'));
+const root = ReactDOM.createRoot(document.getElementById('photoshareapp') as HTMLElement);
+root.render(<PhotoShare />);

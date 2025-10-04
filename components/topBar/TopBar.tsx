@@ -1,4 +1,4 @@
-import React, { useState, useEffect }  from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   AppBar,
   Toolbar,
@@ -17,17 +17,20 @@ import axios from "axios";
 import { CloudUpload, ExitToApp, AddAPhotoOutlined, CloseRounded } from "@material-ui/icons";
 import DeleteForeverIcon from '@material-ui/icons/DeleteForever';
 
+// import types
+import { TopBarProps } from "../../types";
+
 
 /**
  * * 
  *  Defining a TopBar, a React componment of CS142 project #5
  */
-function TopBar(props) {
-  const [version, setVersion] = useState(null);             // the app version
-  const [uploadInput, setUploadInput] = useState(null);     // photo upload input
-  const [logoutPrompt, setlogoutPrompt] = useState(null);   // control snackbar open or not
+function TopBar(props: TopBarProps): JSX.Element {
+  const [version, setVersion] = useState<string | null>(null);             // the app version
+  const [uploadInput, setUploadInput] = useState<File | null>(null);     // photo upload input
+  const [logoutPrompt, setlogoutPrompt] = useState<string | null>(null);   // control snackbar open or not
   
-  const [alertPromptOpen, setAlertPromptOpen] = useState(false); // alert prompt
+  const [alertPromptOpen, setAlertPromptOpen] = useState<boolean>(false); // alert prompt
   const handleAlertOpen = () => setAlertPromptOpen(true);
   const handleAlertClose = () => setAlertPromptOpen(false);
 
@@ -56,7 +59,7 @@ function TopBar(props) {
   };
 
   // Use Axios to send POST request to server to add uploaded photo.
-  const axios_sendPhoto = domForm => {
+  const axios_sendPhoto = (domForm: FormData): void => {
     axios
       .post("photos/new", domForm)
       .then(response => {
@@ -80,24 +83,26 @@ function TopBar(props) {
   /**
    * Handle image file: read the uploaded photo file and set it to "uploadInput" state variable
    */
-  const handleImageUpload = event => {
+  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>): void => {
       event.preventDefault();
       let reader = new FileReader(); // file reader
-      let file = event.target.files[0];  // get the image file
-      reader.readAsDataURL(file);    // start the process of reading the file
-      reader.onloadend = () => {     //  to handle the result of the read operation
-        setUploadInput(file);
-      };
+      let file = event.target.files?.[0];  // get the image file
+      if (file) {
+        reader.readAsDataURL(file);    // start the process of reading the file
+        reader.onloadend = () => {     //  to handle the result of the read operation
+          setUploadInput(file);
+        };
+      }
     };
     
 
   // Handle new photo upload
-  const handlePhotoSubmit = event => {
+  const handlePhotoSubmit = (event: React.FormEvent): void => {
     event.preventDefault(); // prevent default behavior
     const imageToSend = uploadInput; // get image file
     setUploadInput(null); // clear upload button
 
-    if (imageToSend.size > 0) {
+    if (imageToSend && imageToSend.size > 0) {
       // check if the file content is already uploaded
       // create a DOM form and add the file to it under the name "uploadedphoto"
       const domForm = new FormData();
@@ -108,22 +113,22 @@ function TopBar(props) {
 
 
   // close snackbar when clickaway or openSnackbar is false.
-  const handleLogoutPromptClose = (event, reason) => {
+  const handleLogoutPromptClose = (event: React.SyntheticEvent, reason: string): void => {
     if (reason === 'clickaway') return;
-    setlogoutPrompt(false);
+    setlogoutPrompt(null);
   };
   
 
   // Actions for logout account button: will log out user and display prompt for user to log in
   const handleLogoutPromptClick = () => {
     axios_logoutUser();    // Use Axios to send POST request to log out user.
-    setlogoutPrompt(true); // show snackbar when logout button is clicked on login page
+    setlogoutPrompt("User logged out successfully"); // show snackbar when logout button is clicked on login page
   };
 
   const handleDeleteClick = () => {
     setAlertPromptOpen(false);      // close the alert prompt
     axios
-      .post(`/deleteUser/${props.loginUser.id}`)
+      .post(`/deleteUser/${props.loginUser?.id}`)
       .then(response => {
         if (response.status === 200) {
           console.log("** TopBar: Delete Account OK **");
@@ -149,7 +154,6 @@ function TopBar(props) {
 
         {/* Display greeting to Login User*/}
         <Typography variant="h5" style={{ flexGrow: 1 }}>
-          {console.log("Login user in TopBar: ", props)}
           {props.loginUser
             ? `👋 Welcome back, ${props.loginUser.first_name}!`
             : "😄 Please Login"}
@@ -192,17 +196,17 @@ function TopBar(props) {
         {/* Log Out Button */}
         <React.Fragment>
           {/* Logout button and styles */}
-          <IconButton title="Log out your account" onClick={handleLogoutPromptClick} variant="contained" >
+          <IconButton title="Log out your account" onClick={handleLogoutPromptClick}>
             <ExitToApp style={{ color: "#e16162" }} fontSize="large" />
           </IconButton>
           {/* to prompt user when already logged out */}
           <Snackbar
-            open={logoutPrompt}
+            open={!!logoutPrompt}
             onClose={handleLogoutPromptClose}
             autoHideDuration={5000}
             message="You are currently logged out."
             action={(
-              <IconButton color="secondary" onClick={handleLogoutPromptClose}>
+              <IconButton color="secondary" onClick={(e) => handleLogoutPromptClose(e, 'manual')}>
                 <CloseRounded />
               </IconButton>
             )}
@@ -214,7 +218,7 @@ function TopBar(props) {
         {props.loginUser && (
           <React.Fragment> 
             {/* button for deleting the user account */}
-            <IconButton title="Delete your account forever" onClick={handleAlertOpen} variant="contained" >
+            <IconButton title="Delete your account forever" onClick={handleAlertOpen}>
               <DeleteForeverIcon style={{ color: "red" }} fontSize="large" />
             </IconButton>
             {/* alert prompt */}

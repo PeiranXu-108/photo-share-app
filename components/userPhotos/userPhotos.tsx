@@ -1,4 +1,4 @@
-import React, { useState, useEffect }  from "react";
+import React, { useState, useEffect } from "react";
 import { Link, Redirect } from "react-router-dom";
 import {
   List,
@@ -20,19 +20,22 @@ import "./userPhotos.css";
 import axios from "axios";
 import CommentDialog from "../commentDialog/commentDialog";
 
+// import types
+import { UserPhotosProps, User, Photo } from "../../types";
+
 
 /**
  * Define UserPhotos, a React componment of CS142 project #5
  */
-function UserPhotos(props) {
-  const [user, setUser] = useState(null);
-  const [photos, setPhotos] = useState(null);
+function UserPhotos(props: UserPhotosProps): JSX.Element {
+  const [user, setUser] = useState<User | null>(null);
+  const [photos, setPhotos] = useState<Photo[] | null>(null);
 
   /**
    * use axios to get photo's Author data
    * from user ID
    */
-  const axios_fetch_user = userID => {
+  const axios_fetch_user = (userID: string): void => {
     // To get photos' Author data
     axios.get(`/user/${userID}`) // user url
         .then(response => {
@@ -48,7 +51,7 @@ function UserPhotos(props) {
   /**
    * use axios to get photos data from user ID
    */
-  const axios_fetch_photos = userID => {
+  const axios_fetch_photos = (userID: string): void => {
     // To get user's photos
     axios.get(`/photosOfUser/${userID}`) // photo url
         .then(response => {
@@ -64,11 +67,11 @@ function UserPhotos(props) {
    * @param props.photoIsUploaded: if a new photo was updated
    */
   useEffect(() => {
-    axios_fetch_user(props.match.params.userId);
-  }, [props.match.params.userId]);
+    axios_fetch_user(props.match?.params.userId || '');
+  }, [props.match?.params.userId]);
 
   useEffect(() => {
-    axios_fetch_photos(props.match.params.userId);
+    axios_fetch_photos(props.match?.params.userId || '');
     // * Bug1: inifinte loops if refresh the page, when user has no photos posted yet
     // * but refreshing the page works when user has one or more photos posted.
     // * Bug fixed temperally in line 609 in webServer.js
@@ -80,30 +83,30 @@ function UserPhotos(props) {
    * this will lead to update UI immediately once comment sent.
    */
   const handleCommentSumbit = () => {
-    axios_fetch_user(props.match.params.userId);
-    axios_fetch_photos(props.match.params.userId);
+    axios_fetch_user(props.match?.params.userId || '');
+    axios_fetch_photos(props.match?.params.userId || '');
     console.log("Submit was pressed, re-rendering photos and comments");
   };
 
   // reflect user's like action to the server
-  const axios_post_handle = (url, info, errMsg) => {
+  const axios_post_handle = (url: string, info: any, errMsg: string): void => {
     axios.post(url, info) // send new like action to server
-      .then(() => axios_fetch_photos(props.match.params.userId))  // use axios to get user's photos, traggering the page updating.
+      .then(() => axios_fetch_photos(props.match?.params.userId || ''))  // use axios to get user's photos, traggering the page updating.
       .catch(err => console.log(errMsg, err));
   };
 
   // reflect user's like action to the server and udpate likes on the page
-  const handlePhotoLike = photo_id => {
-    axios_post_handle(`/like/${photo_id}`, {action: props.loginUser.id}, "Like Update Failure: ");
+  const handlePhotoLike = (photo_id: string): void => {
+    axios_post_handle(`/like/${photo_id}`, {action: props.loginUser?.id}, "Like Update Failure: ");
   };
 
   // reflect user's photo delete action to the server and udpate likes on the page
-  const handlePhotoDelete = photo_id => {
+  const handlePhotoDelete = (photo_id: string): void => {
     axios_post_handle(`/deletePhoto/${photo_id}`, {}, "Photo Delete Failure: ");
   };
 
   // reflect user's comment delete action to the server and udpate likes on the page
-  const handleCommentDetele = (comment_id, photo_id) => {
+  const handleCommentDetele = (comment_id: string, photo_id: string): void => {
     axios_post_handle(`/deleteComment/${comment_id}`, {photo_id: photo_id}, "Comment Delete Failure: ");
   };
 
@@ -111,7 +114,7 @@ function UserPhotos(props) {
    * Convert ISO format Date to a user friendly format
    * @returns string
    */
-  const convertDate = isoDate => {
+  const convertDate = (isoDate: string): string => {
     const date = new Date(isoDate);
     const options = {
       weekday: "long",
@@ -122,16 +125,16 @@ function UserPhotos(props) {
       minute: "numeric",
       second: "numeric",
     };
-    return date.toLocaleDateString("en-US", options);
+    return date.toLocaleDateString("en-US", options as Intl.DateTimeFormatOptions);
   };
 
   /**
    * See if a photo is liked by login user
    * @returns boolean
    */ 
-  const likedByLoginUser = photo => {
+  const likedByLoginUser = (photo: Photo): boolean => {
     for (let i = 0; i < photo.likes.length; i++) {
-      if (photo.likes[i]._id === props.loginUser.id) return true;
+      if (photo.likes[i] === props.loginUser?.id) return true;
     }
     return false;
   };
@@ -140,10 +143,10 @@ function UserPhotos(props) {
    * To constrcut a full name from photo.likes list
    * @returns list of strings
    */ 
-  const likesNameList = photo => {
+  const likesNameList = (photo: Photo): string[] => {
     const nameList = photo.likes.map( like => {
-      let name = like.first_name + " " + like.last_name;
-      return name;
+      // likes array contains user IDs as strings, not user objects
+      return like.toString();
     });
     return nameList;
   };
@@ -156,7 +159,7 @@ function UserPhotos(props) {
   if (props.loginUser || !user || !photos) {
 
     /* If there is user and user's photo, then display user photos */
-    return (user && (
+    return (user ? (
       <Grid container justifyContent="flex-start" spacing={3}>
 
         {/* If user has photos posted: Loop through all the photos, if user has posted photos */}
@@ -177,7 +180,7 @@ function UserPhotos(props) {
                   </Link>
                 )}
                 subheader={photo.date_time} 
-                action={props.loginUser.id === user._id && (
+                action={props.loginUser?.id === user._id && (
                   // Button for removing eacb photo
                   <IconButton title="Remove the photo" onClick={() => handlePhotoDelete(photo._id)}>
                     <DeleteOutlineIcon />
@@ -220,8 +223,8 @@ function UserPhotos(props) {
                 {photo.comments.map(c => (
                   <List key={c._id}>
                     <Typography variant="subtitle2">
-                      <Link to={`/users/${c.user._id}`}>
-                        {`${c.user.first_name} ${c.user.last_name}`}
+                      <Link to={`/users/${c._id}`}>
+                        {`${c.user?.first_name} ${c.user?.last_name}`}
                       </Link>
                     </Typography>
                     <Typography
@@ -231,7 +234,7 @@ function UserPhotos(props) {
                     >
                       {convertDate(c.date_time)}
                       {/* Button for removing each comment */}
-                      {props.loginUser.id === user._id && (
+                      {props.loginUser?.id === user._id && (
                         <IconButton title="Delete the comment" onClick={() => handleCommentDetele(c._id, photo._id)}>
                           <DeleteOutlineIcon fontSize="small"  />
                         </IconButton>
@@ -245,7 +248,7 @@ function UserPhotos(props) {
                 {/* Comment dialog box */}
                 <CommentDialog
                   onCommentSumbit={handleCommentSumbit}
-                  photo_id={photo._id}
+                  photoId={photo._id}
                 />
               </CardContent>
             </Card>
@@ -255,9 +258,6 @@ function UserPhotos(props) {
         {/* If user has NO photos posted: Display a prompt if user has NOT yet posted any photos */}
         {!photos && (
           <Grid item xs={12}>
-            {console.log("Login User: ", props.loginUser)}
-            {console.log("Photos: ", photos)}
-            {console.log("Viewing User: ", user)}
             {/* minHeight: "80vh": vertically center the text */}
             <Grid container justifyContent="center" alignItems="center" style={{ minHeight: "80vh" }}>
               <Typography>
@@ -268,7 +268,7 @@ function UserPhotos(props) {
         )}
 
       </Grid>
-    )
+    ) : <div>Loading...</div>
   );
   }
 

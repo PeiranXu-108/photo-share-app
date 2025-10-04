@@ -3,7 +3,10 @@ import { Redirect } from 'react-router-dom';
 import axios from 'axios';
 import { Typography, Grid, FormControl, InputLabel, Input, Button } from '@material-ui/core';
 
-function LoginRegister({ loginUser, onLoginUserChange }) {
+// import types
+import { LoginRegisterProps, LoginRequest, RegisterRequest } from '../../types';
+
+function LoginRegister({ loginUser, onLoginUserChange }: LoginRegisterProps): JSX.Element {
   
   const [state, setState] = useState({
     loginId: '',
@@ -21,11 +24,11 @@ function LoginRegister({ loginUser, onLoginUserChange }) {
     registeredMessage: '',
   });
 
-  const handleInputChange = ({ target }) => {
+  const handleInputChange = ({ target }: React.ChangeEvent<HTMLInputElement>): void => {
     setState({ ...state, [target.name]: target.value });
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
     console.log('** Sending login Info to server: ', state.loginName + '  ' + state.password + ' **');
 
@@ -38,7 +41,7 @@ function LoginRegister({ loginUser, onLoginUserChange }) {
         console.log('** LoginRegister: loggin Success! **');
         console.log('Printing response.data: ', response.data);
         setState({ ...state, loginId: response.data.id }); // if loginId is presented, then login page knows user is logged in.
-        onLoginUserChange(response.data);
+        onLoginUserChange?.(response.data);
       })
       .catch((error) => {
         console.log('** LoginRegister: loggin Fail! **');
@@ -75,7 +78,7 @@ function LoginRegister({ loginUser, onLoginUserChange }) {
   };
 
 
-  const handleRegisterSubmit = (e) => {
+  const handleRegisterSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
 
     if (state.newPassword !== state.newPassword2) {
@@ -97,7 +100,7 @@ function LoginRegister({ loginUser, onLoginUserChange }) {
 
 
 
-  const customForm = (inputLabel, id, type, value, required, autoFocus = false) => {
+  const customForm = (inputLabel: string, id: string, type: string, value: string, required: boolean, autoFocus = false): JSX.Element => {
     return (
       <FormControl fullWidth>
         <InputLabel htmlFor={id}>{inputLabel}</InputLabel>
@@ -158,9 +161,9 @@ function LoginRegister({ loginUser, onLoginUserChange }) {
             {customForm('Last Name*', 'lastName', 'text', state.lastName, true)}
             {customForm('New Password*', 'newPassword', 'password', state.newPassword, true)}
             {customForm('Verify Password*', 'newPassword2', 'password', state.newPassword2, true)}
-            {customForm('Description', 'description', 'text', state.description)}
-            {customForm('Location', 'location', 'text', state.location)}
-            {customForm('Occupation', 'occupation', 'text', state.occupation)}
+            {customForm('Description', 'description', 'text', state.description, false)}
+            {customForm('Location', 'location', 'text', state.location, false)}
+            {customForm('Occupation', 'occupation', 'text', state.occupation, false)}
             <br />
             <br />
             <Button
